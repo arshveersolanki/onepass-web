@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#000000" />
-<title>OnePass EDU — Hall Pass Station</title>
+<title>OnePass EDU — Hall Pass</title>
 <style>
   :root {
     --nero: #050505;
@@ -22,92 +22,135 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; background: var(--nero); color: var(--chalk);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden; user-select: none; -webkit-user-select: none; }
 
   .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
 
-  .header {
-    display: flex; align-items: center; gap: 16px;
-    padding: 0 24px; height: 56px;
-    background: var(--obsidian); border-bottom: 1px solid var(--ash);
+  .header { display: flex; align-items: center; padding: 16px 24px; gap: 16px; border-bottom: 1px solid var(--ash); }
+  .header .room {
+    font-size: 14px; font-weight: 700; letter-spacing: 3px; color: var(--bone);
+    padding: 6px 12px; background: var(--ash); cursor: pointer;
   }
-  .header .title { font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--bone); }
-  .header .badge { font-size: 10px; font-weight: 600; letter-spacing: 2px; padding: 4px 8px; background: var(--ash); color: var(--smoke); }
-  .header .clock { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 600; color: var(--chalk); margin-left: auto; }
-  .header .conn-dot { width: 8px; height: 8px; background: var(--moss); margin: 0 8px; }
-  .header .conn-dot.off { background: var(--ember); }
-  .header .signout-btn { font-size: 10px; font-weight: 600; letter-spacing: 2px; padding: 6px 12px; background: var(--ash); color: var(--smoke); border: none; cursor: pointer; }
+  .header .spacer { flex: 1; }
+  .header .clock { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 16px; font-weight: 600; color: var(--smoke); }
+  .header .conn { width: 8px; height: 8px; background: var(--moss); }
+  .header .conn.off { background: var(--ember); }
+  .header .conn-text { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); }
+  .header .out { font-size: 10px; font-weight: 600; letter-spacing: 2px; padding: 6px 12px; background: var(--graphite); color: var(--smoke); cursor: pointer; }
 
-  .main { flex: 1; display: flex; min-height: 0; }
-  .panel-left { flex: 0.6; padding: 24px; overflow-y: auto; background: var(--nero); border-right: 1px solid var(--ash); }
-  .panel-right { flex: 0.4; padding: 24px; overflow-y: auto; background: var(--graphite); }
-  @media (max-aspect-ratio: 1/1) {
-    .main { flex-direction: column; }
-    .panel-left { flex: 0.55; border-right: none; border-bottom: 1px solid var(--ash); }
-    .panel-right { flex: 0.45; }
+  .body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+
+  .home {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    padding: 40px 60px; gap: 24px;
   }
-
-  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); margin-bottom: 16px; }
-
-  .pass-card {
-    background: var(--obsidian); border: 1px solid var(--ash); padding: 18px;
-    display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+  .home .summary {
+    text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 3px; color: var(--smoke);
+    margin-bottom: 8px;
   }
-  .pass-card.amber { border-color: var(--amber); }
-  .pass-card.ember { border-color: var(--ember); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-  .pass-card .info { flex: 1; }
-  .pass-card .name { font-size: 18px; font-weight: 500; color: var(--chalk); }
-  .pass-card .meta { display: flex; gap: 8px; margin-top: 4px; align-items: center; }
-  .pass-card .reason-badge { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; padding: 3px 8px; background: var(--ash); color: var(--bone); }
-  .pass-card .destination { font-size: 12px; color: var(--smoke); }
-  .pass-card .elapsed { font-family: ui-monospace, monospace; font-size: 28px; font-weight: 500; }
-  .pass-card.amber .elapsed { color: var(--amber); }
-  .pass-card.ember .elapsed { color: var(--ember); }
-  .pass-card .elapsed.normal { color: var(--chalk); }
-  .return-btn { background: var(--bone); color: var(--nero); border: none; cursor: pointer; padding: 12px 20px; font-size: 10px; font-weight: 600; letter-spacing: 2px; font-family: inherit; }
+  .home .summary .count { font-size: 48px; font-weight: 200; color: var(--chalk); display: block; line-height: 1; margin-bottom: 4px; letter-spacing: 0; }
+  .big-btn {
+    width: 100%; padding: 56px 24px; border: 1px solid var(--ash); cursor: pointer;
+    font-family: inherit; font-size: 32px; font-weight: 300; letter-spacing: 6px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .big-btn.start { background: var(--bone); color: var(--nero); border-color: var(--bone); }
+  .big-btn.start:hover, .big-btn.start:active { background: var(--chalk); }
+  .big-btn.complete { background: transparent; color: var(--chalk); border: 1px solid var(--bone); }
+  .big-btn.complete:hover, .big-btn.complete:active { background: var(--bone); color: var(--nero); }
+  .big-btn:disabled { opacity: 0.4; cursor: default; }
 
-  .empty-state { text-align: center; padding: 80px 20px; color: var(--iron); }
-  .empty-state .h1 { font-size: 28px; font-weight: 300; }
+  .recent { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .recent .chip {
+    font-size: 11px; padding: 6px 10px; background: var(--graphite); border: 1px solid var(--ash);
+    color: var(--smoke); display: flex; gap: 6px; align-items: center;
+  }
+  .recent .chip .min { font-family: ui-monospace, monospace; font-weight: 600; font-size: 10px; }
+  .recent .chip.amber { border-color: var(--amber); }
+  .recent .chip.amber .min { color: var(--amber); }
+  .recent .chip.ember { border-color: var(--ember); animation: pulse 1.5s infinite; }
+  .recent .chip.ember .min { color: var(--ember); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
 
+  .sub { flex: 1; display: flex; flex-direction: column; padding: 32px 60px; gap: 20px; }
+  .sub .top-row { display: flex; align-items: center; justify-content: space-between; }
+  .back-btn {
+    font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 3px;
+    color: var(--smoke); background: transparent; border: none; cursor: pointer;
+  }
+  .back-btn:hover { color: var(--bone); }
+  .step-label { font-size: 11px; font-weight: 700; letter-spacing: 4px; color: var(--smoke); }
+  .step-label.start { color: var(--moss); }
+  .step-label.complete { color: var(--amber); }
+
+  .name-block { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .name-input {
+    width: 100%; background: var(--graphite); color: var(--chalk);
+    border: 1px solid var(--iron); padding: 22px 24px;
+    font-size: 28px; font-family: inherit; font-weight: 300; letter-spacing: 1px;
+  }
+  .name-input:focus { outline: none; border-color: var(--bone); }
+  .name-input::placeholder { color: var(--iron); }
+
+  .results { background: var(--graphite); border: 1px solid var(--ash); max-height: 50vh; overflow-y: auto; }
+  .result {
+    padding: 18px 24px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--ash);
+  }
+  .result:last-child { border-bottom: none; }
+  .result:hover, .result:active { background: var(--ash); }
+  .result .name { font-size: 18px; font-weight: 500; }
+  .result .meta { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke); margin-top: 4px; }
+  .result .out-badge { font-size: 9px; padding: 3px 8px; letter-spacing: 1.5px; }
+  .result .out-badge.amber { background: var(--amber); color: var(--nero); }
+  .result .out-badge.ember { background: var(--ember); color: var(--chalk); animation: pulse 1.5s infinite; }
+
+  .reasons { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; flex: 1; min-height: 320px; }
+  .reason {
+    background: var(--graphite); color: var(--chalk); border: 1px solid var(--iron);
+    font-family: inherit; font-size: 24px; font-weight: 300; letter-spacing: 4px;
+    cursor: pointer; padding: 36px 16px; transition: background 0.12s, color 0.12s;
+  }
+  .reason:hover, .reason:active { background: var(--bone); color: var(--nero); border-color: var(--bone); }
+  .reason.full { grid-column: span 2; }
+
+  .student-card {
+    background: var(--obsidian); border: 1px solid var(--ash); padding: 20px 24px;
+  }
+  .student-card .student-name { font-size: 22px; font-weight: 500; }
+  .student-card .student-meta { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke); margin-top: 4px; }
+
+  .status-overlay {
+    position: fixed; inset: 0; background: rgba(5,5,5,0.95);
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px;
+    z-index: 100; animation: fadeIn 0.2s;
+  }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .status-overlay .glyph { font-size: 96px; line-height: 1; }
+  .status-overlay .label { font-size: 24px; font-weight: 300; letter-spacing: 4px; }
+  .status-overlay.success .glyph { color: var(--moss); }
+  .status-overlay.error .glyph { color: var(--ember); }
+  .status-overlay .sub { font-size: 14px; color: var(--smoke); }
+
+  .login-shell { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .login-card { width: 480px; max-width: 100%; }
   .field-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); margin-bottom: 8px; display: block; }
   .field-input {
     width: 100%; background: var(--obsidian); color: var(--chalk);
-    border: 1px solid var(--iron); padding: 14px 16px;
-    font-size: 16px; font-family: inherit;
+    border: 1px solid var(--iron); padding: 14px 16px; font-size: 16px; font-family: inherit;
   }
   .field-input:focus { outline: none; border-color: var(--bone); }
-
-  .reason-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .reason-btn {
-    height: 44px; background: var(--obsidian); color: var(--smoke);
-    border: 1px solid var(--iron); cursor: pointer; font-family: inherit;
-    font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
-  }
-  .reason-btn.selected { background: var(--bone); color: var(--nero); border-color: var(--bone); }
-
   .submit-btn { width: 100%; height: 56px; background: var(--bone); color: var(--nero); border: none; cursor: pointer;
-    font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 3px; margin-top: auto; }
-  .submit-btn:disabled { background: var(--ash); color: var(--smoke); cursor: default; }
+    font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 3px; }
+  .err { color: var(--ember); font-size: 12px; margin-top: 12px; text-align: center; }
 
-  .selected-student { background: var(--obsidian); border: 1px solid var(--bone); padding: 14px; display: flex; justify-content: space-between; align-items: center; }
-  .selected-student .clear-x { width: 28px; height: 28px; background: var(--ash); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-  .search-results { background: var(--graphite); max-height: 260px; overflow-y: auto; margin-top: 4px; border: 1px solid var(--iron); }
-  .search-result { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-  .search-result:hover { background: var(--ash); }
-  .search-result + .search-result { border-top: 1px solid var(--ash); }
-
-  .login-shell { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
-  .login-card { width: 480px; max-width: 100%; }
-
-  .err { color: var(--ember); font-size: 12px; margin-top: 8px; }
-  .laptop-hint { position: fixed; bottom: 12px; right: 12px; font-size: 11px; color: #444; }
+  .laptop-hint { position: fixed; bottom: 8px; right: 12px; font-size: 10px; color: #444; }
 </style>
 </head>
 <body>
-  <div class="app" id="app"></div>
-  <div class="laptop-hint">OnePass EDU · Hall Pass Station web preview</div>
+  <div id="app"></div>
+  <div class="laptop-hint">OnePass EDU · Hall Pass</div>
 
 <script>
 const API = "https://api.onepassedu.me/api";
@@ -118,24 +161,18 @@ const KEY_ROOM = "onepass.tablet.classroom";
 const state = {
   token: localStorage.getItem(KEY_TOKEN),
   staffName: localStorage.getItem(KEY_NAME),
-  classroom: localStorage.getItem(KEY_ROOM) || '',
+  classroom: localStorage.getItem(KEY_ROOM) || 'ROOM 207',
   isConnected: true,
   clock: '',
-
-  email: '',
-  password: '',
-  loginErr: null,
-  loginLoading: false,
-
+  email: '', password: '', loginErr: null, loginLoading: false,
   passes: [],
-
-  searchQuery: '',
-  searchResults: [],
-  selectedStudent: null,
-  selectedReason: null,
-  destination: '',
-  isIssuing: false,
-  issueErr: null,
+  view: 'home', // home | pickStudent-start | pickReason | pickStudent-complete
+  query: '',
+  results: [],
+  selected: null,
+  activePass: null,
+  overlay: null,
+  busy: false,
 };
 
 async function api(method, path, body = null) {
@@ -165,76 +202,54 @@ function el(t, a = {}, c = []) {
   return e;
 }
 
-// Clock
 function tickClock() {
-  const now = new Date();
-  let h = now.getHours();
-  const m = String(now.getMinutes()).padStart(2, '0');
-  const s = String(now.getSeconds()).padStart(2, '0');
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  state.clock = `${h}:${m}:${s} ${ampm}`;
-  if (clockEl) clockEl.textContent = state.clock;
+  const now = new Date(); let h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  state.clock = `${h}:${m} ${ampm}`;
+  const c = document.getElementById('clockEl');
+  if (c) c.textContent = state.clock;
 }
-let clockEl;
-setInterval(tickClock, 1000);
 tickClock();
+setInterval(tickClock, 30000);
 
-// Render
 function render() {
   const root = document.getElementById('app');
   root.innerHTML = '';
-  if (!state.token) root.appendChild(loginView());
-  else root.appendChild(stationView());
-  clockEl = document.querySelector('.clock');
-  if (clockEl) clockEl.textContent = state.clock;
+  if (!state.token) { root.appendChild(loginView()); return; }
+  root.appendChild(el('div', { className: 'app' }, [headerEl(), bodyEl()]));
+  if (state.overlay) document.body.appendChild(overlayEl(state.overlay));
 }
 
 function loginView() {
   return el('div', { className: 'login-shell' }, [
     el('div', { className: 'login-card' }, [
-      el('div', { style: 'text-align: center; margin-bottom: 32px;' }, [
+      el('div', { style: 'text-align: center; margin-bottom: 36px;' }, [
         el('div', { style: 'display: inline-flex; align-items: baseline; gap: 8px;' }, [
           el('div', { style: 'font-size: 48px; font-weight: 200; letter-spacing: 8px;' }, ['ONEPASS']),
           el('div', { style: 'font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; color: var(--edu); letter-spacing: 4px;' }, ['EDU']),
         ]),
-        el('div', { style: 'margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--smoke);' }, ['HALL PASS STATION']),
+        el('div', { style: 'margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--smoke);' }, ['HALL PASS · STAFF SIGN IN']),
       ]),
       el('label', { className: 'field-label' }, ['EMAIL']),
-      el('input', {
-        className: 'field-input', type: 'email',
-        value: state.email,
-        oninput: (e) => state.email = e.target.value,
-      }),
+      el('input', { className: 'field-input', type: 'email', oninput: (e) => state.email = e.target.value }),
       el('div', { style: 'height: 16px;' }, []),
       el('label', { className: 'field-label' }, ['PASSWORD']),
-      el('input', {
-        className: 'field-input', type: 'password',
-        oninput: (e) => state.password = e.target.value,
-      }),
+      el('input', { className: 'field-input', type: 'password', oninput: (e) => state.password = e.target.value, onkeydown: (e) => e.key === 'Enter' && doLogin() }),
       el('div', { style: 'height: 24px;' }, []),
-      el('button', {
-        className: 'submit-btn',
-        style: 'margin-top: 0;',
-        disabled: state.loginLoading,
-        onClick: doLogin,
-      }, [state.loginLoading ? 'AUTHENTICATING…' : 'SIGN IN']),
-      state.loginErr ? el('div', { className: 'err', style: 'margin-top: 16px; text-align: center;' }, [state.loginErr]) : null,
+      el('button', { className: 'submit-btn', disabled: state.loginLoading, onClick: doLogin },
+        [state.loginLoading ? 'AUTHENTICATING…' : 'SIGN IN']),
+      state.loginErr ? el('div', { className: 'err' }, [state.loginErr]) : null,
     ].filter(Boolean)),
   ]);
 }
 
 async function doLogin() {
-  if (!state.email || !state.password) {
-    state.loginErr = 'Email and password required';
-    render();
-    return;
-  }
+  if (!state.email || !state.password) { state.loginErr = 'Email and password required'; render(); return; }
   state.loginLoading = true; state.loginErr = null; render();
   try {
-    const data = await api('POST', '/auth/staff/login', { email: state.email.toLowerCase(), password: state.password });
-    state.token = data.token;
-    state.staffName = data.user.firstName;
+    const d = await api('POST', '/auth/staff/login', { email: state.email.toLowerCase(), password: state.password });
+    state.token = d.token; state.staffName = d.user.firstName;
     localStorage.setItem(KEY_TOKEN, state.token);
     localStorage.setItem(KEY_NAME, state.staffName);
     startPolling();
@@ -242,169 +257,236 @@ async function doLogin() {
   state.loginLoading = false; render();
 }
 
-function stationView() {
-  return el('div', { className: 'app', style: 'height: 100vh;' }, [
-    el('div', { className: 'header' }, [
-      el('div', { className: 'title' }, ['HALL PASS STATION']),
-      state.classroom ? el('div', { className: 'badge' }, [state.classroom.toUpperCase()]) : null,
-      el('div', { style: 'flex: 1;' }, []),
-      el('div', { className: 'conn-dot' + (state.isConnected ? '' : ' off') }, []),
-      el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke);' },
-        [state.isConnected ? 'CONNECTED' : 'OFFLINE']),
-      el('div', { className: 'clock' }, [state.clock]),
-      el('input', {
-        type: 'text', placeholder: 'Classroom',
-        style: 'width: 130px; background: var(--graphite); border: 1px solid var(--iron); color: var(--chalk); padding: 6px 10px; font-size: 12px; margin-left: 12px;',
-        value: state.classroom,
-        onchange: (e) => { state.classroom = e.target.value; localStorage.setItem(KEY_ROOM, state.classroom); render(); },
-      }),
-      el('button', { className: 'signout-btn', onClick: signOut }, ['SIGN OUT']),
-    ].filter(Boolean)),
-    el('div', { className: 'main' }, [
-      activePassesPanel(),
-      issuePanel(),
-    ]),
+function headerEl() {
+  return el('div', { className: 'header' }, [
+    el('div', { className: 'room', onClick: editRoom }, [state.classroom.toUpperCase()]),
+    el('div', { className: 'spacer' }),
+    el('div', { className: 'conn' + (state.isConnected ? '' : ' off') }),
+    el('div', { className: 'conn-text' }, [state.isConnected ? 'CONNECTED' : 'OFFLINE']),
+    el('div', { id: 'clockEl', className: 'clock', style: 'margin-left: 16px;' }, [state.clock]),
+    el('div', { className: 'out', onClick: signOut, style: 'margin-left: 16px;' }, ['SIGN OUT']),
   ]);
 }
 
-function activePassesPanel() {
-  return el('div', { className: 'panel-left' }, [
-    el('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;' }, [
-      el('div', { className: 'section-label', style: 'margin-bottom: 0;' }, ['ACTIVE PASSES']),
-      state.passes.length ? el('div', { className: 'badge' }, [String(state.passes.length)]) : null,
-    ].filter(Boolean)),
-    state.passes.length === 0
-      ? el('div', { className: 'empty-state' }, [
-          el('div', { className: 'h1' }, ['ALL STUDENTS']),
-          el('div', { className: 'h1' }, ['IN CLASS']),
-        ])
-      : el('div', {}, state.passes.map((p) => passCard(p))),
-  ]);
+function editRoom() {
+  const v = prompt('Room / classroom label:', state.classroom);
+  if (v != null) {
+    state.classroom = v.trim() || 'ROOM';
+    localStorage.setItem(KEY_ROOM, state.classroom);
+    render();
+  }
 }
 
-function passCard(pass) {
-  const elapsed = pass.elapsedMinutes ?? 0;
-  let bandClass = '';
-  if (elapsed >= 10) bandClass = ' ember';
-  else if (elapsed >= 5) bandClass = ' amber';
-  const elapsedClass = elapsed >= 10 ? '' : (elapsed >= 5 ? '' : ' normal');
-  const fmt = elapsed < 60 ? `${elapsed}m` : `${Math.floor(elapsed/60)}h ${elapsed%60}m`;
-
-  return el('div', { className: 'pass-card' + bandClass }, [
-    el('div', { className: 'info' }, [
-      el('div', { className: 'name' }, [(pass.student?.firstName || '?') + ' ' + (pass.student?.lastName || '')]),
-      el('div', { className: 'meta' }, [
-        el('div', { className: 'reason-badge' }, [pass.reason || 'OTHER']),
-        pass.destination ? el('div', { className: 'destination' }, [pass.destination.toUpperCase()]) : null,
-      ].filter(Boolean)),
-    ]),
-    el('div', { className: 'elapsed' + elapsedClass }, [fmt]),
-    el('button', { className: 'return-btn', onClick: () => returnPass(pass.id) }, ['RETURN']),
-  ]);
+function bodyEl() {
+  if (state.view === 'home') return homeView();
+  if (state.view === 'pickStudent-start' || state.view === 'pickStudent-complete') return pickStudentView();
+  if (state.view === 'pickReason') return pickReasonView();
+  return el('div');
 }
 
-function issuePanel() {
-  return el('div', { className: 'panel-right', style: 'display: flex; flex-direction: column;' }, [
-    el('div', { className: 'section-label' }, ['ISSUE NEW PASS']),
-    state.selectedStudent ? selectedStudentBlock() : studentSearchBlock(),
-    el('div', { style: 'height: 16px;' }, []),
-    el('label', { className: 'field-label' }, ['REASON']),
-    el('div', { className: 'reason-row' }, ['BATHROOM','NURSE','LIBRARY','OFFICE','OTHER'].map((r) =>
+function homeView() {
+  const out = state.passes.length;
+  const recentChips = state.passes.slice(0, 8).map((p) => {
+    const elapsed = p.elapsedMinutes ?? 0;
+    const cls = elapsed >= 10 ? 'ember' : (elapsed >= 5 ? 'amber' : '');
+    return el('div', { className: 'chip ' + cls }, [
+      el('span', {}, [(p.student?.firstName || '?') + ' ' + (p.student?.lastName || '')]),
+      el('span', { className: 'min' }, [`${elapsed}m`]),
+    ]);
+  });
+  return el('div', { className: 'body' }, [
+    el('div', { className: 'home' }, [
+      el('div', { className: 'summary' }, [
+        el('span', { className: 'count' }, [String(out)]),
+        out === 1 ? 'STUDENT CURRENTLY OUT' : 'STUDENTS CURRENTLY OUT',
+      ]),
       el('button', {
-        className: 'reason-btn' + (state.selectedReason === r ? ' selected' : ''),
-        onClick: () => { state.selectedReason = r; render(); },
-      }, [r]),
-    )),
-    el('div', { style: 'height: 16px;' }, []),
-    el('label', { className: 'field-label' }, ['DESTINATION (OPTIONAL)']),
-    el('input', {
-      className: 'field-input',
-      type: 'text',
-      value: state.destination,
-      oninput: (e) => state.destination = e.target.value,
-    }),
-    state.issueErr ? el('div', { className: 'err' }, [state.issueErr]) : null,
-    el('button', {
-      className: 'submit-btn',
-      disabled: !state.selectedStudent || !state.selectedReason || state.isIssuing,
-      onClick: issuePass,
-    }, [state.isIssuing ? 'ISSUING…' : 'ISSUE PASS']),
-  ].filter(Boolean));
+        className: 'big-btn start',
+        onClick: () => { state.view = 'pickStudent-start'; state.query = ''; state.results = []; state.selected = null; state.activePass = null; render(); setTimeout(focusInput, 50); },
+      }, ['START HALL PASS']),
+      el('button', {
+        className: 'big-btn complete',
+        disabled: out === 0,
+        onClick: () => { state.view = 'pickStudent-complete'; state.query = ''; state.results = []; state.selected = null; state.activePass = null; render(); setTimeout(focusInput, 50); },
+      }, ['COMPLETE HALL PASS']),
+      out > 0 ? el('div', { className: 'recent' }, recentChips) : null,
+    ].filter(Boolean)),
+  ]);
 }
 
-function studentSearchBlock() {
-  return el('div', {}, [
-    el('label', { className: 'field-label' }, ['STUDENT']),
-    el('input', {
-      className: 'field-input',
-      type: 'text',
-      placeholder: 'Search by name…',
-      value: state.searchQuery,
-      oninput: async (e) => {
-        state.searchQuery = e.target.value;
-        await searchStudents();
-        render();
-      },
-    }),
-    state.searchResults.length > 0 ? el('div', { className: 'search-results' }, state.searchResults.map((s) =>
-      el('div', { className: 'search-result', onClick: () => { state.selectedStudent = s; state.searchQuery = ''; state.searchResults = []; render(); } }, [
-        el('div', {}, [`${s.firstName} ${s.lastName}`]),
-        el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke);' }, [
-          `GR ${s.grade === 0 ? 'K' : s.grade}` + (s.classroom ? ' · ' + s.classroom : ''),
+function pickStudentView() {
+  const isStart = state.view === 'pickStudent-start';
+  return el('div', { className: 'body' }, [
+    el('div', { className: 'sub' }, [
+      el('div', { className: 'top-row' }, [
+        el('button', { className: 'back-btn', onClick: () => { state.view = 'home'; render(); } }, ['← CANCEL']),
+        el('div', { className: 'step-label ' + (isStart ? 'start' : 'complete') },
+          [isStart ? 'START — STUDENT NAME' : 'COMPLETE — STUDENT NAME']),
+        el('div', { style: 'width: 60px;' }),
+      ]),
+      el('div', { className: 'name-block' }, [
+        el('input', {
+          id: 'nameInput',
+          className: 'name-input',
+          type: 'text',
+          placeholder: 'Type a name…',
+          autocapitalize: 'words',
+          autocorrect: 'off',
+          spellcheck: 'false',
+          value: state.query,
+          oninput: async (e) => { state.query = e.target.value; await searchStudents(); render(); setTimeout(focusInput, 0); },
+        }),
+        renderResults(isStart),
+      ]),
+    ]),
+  ]);
+}
+
+function renderResults(isStart) {
+  if (state.query.trim().length < 2) {
+    return el('div', { style: 'text-align: center; color: var(--iron); padding: 32px; font-size: 14px;' },
+      ['Type at least 2 letters to search']);
+  }
+  if (state.results.length === 0) {
+    return el('div', { style: 'text-align: center; color: var(--iron); padding: 32px; font-size: 14px;' },
+      ['No students match.']);
+  }
+  return el('div', { className: 'results' }, state.results.map((s) => {
+    const activePass = state.passes.find((p) => p.studentId === s.id || p.student?.id === s.id);
+    const elapsed = activePass?.elapsedMinutes ?? 0;
+    return el('div', {
+      className: 'result',
+      onClick: () => { state.selected = s; state.activePass = activePass; proceedFromStudent(isStart); },
+    }, [
+      el('div', {}, [
+        el('div', { className: 'name' }, [s.firstName + ' ' + s.lastName]),
+        el('div', { className: 'meta' }, [
+          'GRADE ' + (s.grade === 0 ? 'K' : s.grade) + (s.classroom ? ' · ' + s.classroom : ''),
         ]),
       ]),
-    )) : null,
+      activePass ? el('div', { className: 'out-badge ' + (elapsed >= 10 ? 'ember' : 'amber') }, [`OUT · ${elapsed}m`]) : null,
+    ].filter(Boolean));
+  }));
+}
+
+function proceedFromStudent(isStart) {
+  if (isStart) {
+    if (state.activePass) {
+      flashOverlay('error', 'ALREADY OUT', `${state.selected.firstName} has an active pass`);
+      setTimeout(() => { state.view = 'home'; render(); }, 1700);
+      return;
+    }
+    state.view = 'pickReason';
+    render();
+  } else {
+    if (!state.activePass) {
+      flashOverlay('error', 'NO ACTIVE PASS', `${state.selected.firstName} is in class.`);
+      setTimeout(() => { state.view = 'home'; render(); }, 1700);
+      return;
+    }
+    completePass();
+  }
+}
+
+function pickReasonView() {
+  const s = state.selected;
+  return el('div', { className: 'body' }, [
+    el('div', { className: 'sub' }, [
+      el('div', { className: 'top-row' }, [
+        el('button', { className: 'back-btn', onClick: () => { state.view = 'pickStudent-start'; render(); setTimeout(focusInput, 50); } }, ['← BACK']),
+        el('div', { className: 'step-label start' }, ['SELECT REASON']),
+        el('div', { style: 'width: 60px;' }),
+      ]),
+      el('div', { className: 'student-card' }, [
+        el('div', { className: 'student-name' }, [s.firstName + ' ' + s.lastName]),
+        el('div', { className: 'student-meta' }, [
+          'GRADE ' + (s.grade === 0 ? 'K' : s.grade) + (s.classroom ? ' · ' + s.classroom : '') + ' · FROM ' + state.classroom.toUpperCase(),
+        ]),
+      ]),
+      el('div', { className: 'reasons' }, [
+        reasonBtn('BATHROOM'),
+        reasonBtn('NURSE'),
+        reasonBtn('LIBRARY'),
+        reasonBtn('OFFICE'),
+        el('button', { className: 'reason full', onClick: () => issuePass('OTHER') }, ['OTHER']),
+      ]),
+    ]),
+  ]);
+}
+
+function reasonBtn(label) {
+  return el('button', { className: 'reason', onClick: () => issuePass(label) }, [label]);
+}
+
+async function issuePass(reason) {
+  if (state.busy) return;
+  state.busy = true; render();
+  try {
+    await api('POST', '/hallpass', {
+      studentId: state.selected.id,
+      reason,
+      destination: state.classroom,
+    });
+    state.busy = false;
+    flashOverlay('success', 'PASS ISSUED', `${state.selected.firstName} → ${reason}`);
+    await fetchPasses();
+    setTimeout(() => { state.view = 'home'; render(); }, 1500);
+  } catch (e) {
+    state.busy = false;
+    flashOverlay('error', 'COULD NOT ISSUE', e.message);
+    setTimeout(() => { state.view = 'home'; render(); }, 2000);
+  }
+}
+
+async function completePass() {
+  if (state.busy) return;
+  state.busy = true; render();
+  try {
+    await api('POST', `/hallpass/${state.activePass.id}/return`);
+    state.busy = false;
+    flashOverlay('success', 'WELCOME BACK', state.selected.firstName);
+    await fetchPasses();
+    setTimeout(() => { state.view = 'home'; render(); }, 1500);
+  } catch (e) {
+    state.busy = false;
+    flashOverlay('error', 'COULD NOT COMPLETE', e.message);
+    setTimeout(() => { state.view = 'home'; render(); }, 2000);
+  }
+}
+
+function overlayEl({ kind, label, sub }) {
+  const glyph = kind === 'success' ? '✓' : '✕';
+  return el('div', { className: 'status-overlay ' + kind, id: 'overlayEl' }, [
+    el('div', { className: 'glyph' }, [glyph]),
+    el('div', { className: 'label' }, [label]),
+    sub ? el('div', { className: 'sub' }, [sub]) : null,
   ].filter(Boolean));
 }
 
-function selectedStudentBlock() {
-  const s = state.selectedStudent;
-  return el('div', { className: 'selected-student' }, [
-    el('div', {}, [
-      el('div', { style: 'font-size: 14px; font-weight: 500;' }, [(s.firstName + ' ' + s.lastName).toUpperCase()]),
-      el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke); margin-top: 4px;' }, [
-        `GRADE ${s.grade === 0 ? 'K' : s.grade}` + (s.classroom ? ' • ' + s.classroom : ''),
-      ]),
-    ]),
-    el('div', { className: 'clear-x', onClick: () => { state.selectedStudent = null; render(); } }, ['✕']),
-  ]);
+function flashOverlay(kind, label, sub) {
+  state.overlay = { kind, label, sub };
+  render();
+  setTimeout(() => {
+    const o = document.getElementById('overlayEl');
+    if (o) o.remove();
+    state.overlay = null;
+  }, 1400);
 }
 
 let searchTimer = null;
 async function searchStudents() {
   if (searchTimer) clearTimeout(searchTimer);
-  if (state.searchQuery.length < 2) { state.searchResults = []; return; }
-  await new Promise((r) => searchTimer = setTimeout(r, 250));
+  if (state.query.trim().length < 2) { state.results = []; return; }
+  await new Promise((r) => searchTimer = setTimeout(r, 200));
   try {
-    const items = await api('GET', `/students?search=${encodeURIComponent(state.searchQuery)}&limit=10`);
-    state.searchResults = items;
-  } catch (e) { /* ignore */ }
+    const items = await api('GET', `/students?search=${encodeURIComponent(state.query)}&limit=12`);
+    state.results = items;
+  } catch (e) {}
 }
 
-async function issuePass() {
-  state.isIssuing = true; state.issueErr = null; render();
-  try {
-    await api('POST', '/hallpass', {
-      studentId: state.selectedStudent.id,
-      reason: state.selectedReason,
-      destination: state.destination.trim() || null,
-    });
-    state.selectedStudent = null;
-    state.selectedReason = null;
-    state.destination = '';
-    state.searchQuery = '';
-    state.searchResults = [];
-    await fetchPasses();
-  } catch (e) { state.issueErr = e.message; }
-  state.isIssuing = false; render();
-}
-
-async function returnPass(id) {
-  try {
-    await api('POST', `/hallpass/${id}/return`);
-    await fetchPasses();
-    render();
-  } catch (e) { state.issueErr = e.message; render(); }
+function focusInput() {
+  const i = document.getElementById('nameInput');
+  if (i) i.focus();
 }
 
 async function fetchPasses() {
@@ -421,26 +503,18 @@ function startPolling() {
   pollTimer = setInterval(async () => {
     if (!state.token) return;
     await fetchPasses();
-    render();
+    if (state.view === 'home') render();
   }, 8000);
 }
 
 function signOut() {
-  state.token = null;
-  state.staffName = null;
-  state.passes = [];
-  state.selectedStudent = null;
-  state.selectedReason = null;
-  state.destination = '';
-  state.searchQuery = '';
-  state.searchResults = [];
+  if (!confirm('Sign out of the Hall Pass station?')) return;
+  state.token = null; state.staffName = null; state.passes = []; state.view = 'home';
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  localStorage.removeItem(KEY_TOKEN);
-  localStorage.removeItem(KEY_NAME);
+  localStorage.removeItem(KEY_TOKEN); localStorage.removeItem(KEY_NAME);
   render();
 }
 
-// Bootstrap
 if (state.token) startPolling();
 render();
 </script>
