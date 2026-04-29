@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#000000" />
+<title>OnePass EDU — Hall Pass Station</title>
+<style>
+  :root {
+    --nero: #050505;
+    --obsidian: #0e0e0e;
+    --graphite: #171717;
+    --ash: #262626;
+    --iron: #595959;
+    --smoke: #9e9e9e;
+    --bone: #e0e0e0;
+    --chalk: #f7f7f7;
+    --amber: #fcc419;
+    --ember: #ed5141;
+    --moss: #5abf65;
+    --edu: #0f4d92;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--nero); color: var(--chalk);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+
+  .app { display: flex; flex-direction: column; width: 100vw; height: 100vh; }
+
+  .header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 24px; height: 56px;
+    background: var(--obsidian); border-bottom: 1px solid var(--ash);
+  }
+  .header .title { font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--bone); }
+  .header .badge { font-size: 10px; font-weight: 600; letter-spacing: 2px; padding: 4px 8px; background: var(--ash); color: var(--smoke); }
+  .header .clock { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; font-weight: 600; color: var(--chalk); margin-left: auto; }
+  .header .conn-dot { width: 8px; height: 8px; background: var(--moss); margin: 0 8px; }
+  .header .conn-dot.off { background: var(--ember); }
+  .header .signout-btn { font-size: 10px; font-weight: 600; letter-spacing: 2px; padding: 6px 12px; background: var(--ash); color: var(--smoke); border: none; cursor: pointer; }
+
+  .main { flex: 1; display: flex; min-height: 0; }
+  .panel-left { flex: 0.6; padding: 24px; overflow-y: auto; background: var(--nero); border-right: 1px solid var(--ash); }
+  .panel-right { flex: 0.4; padding: 24px; overflow-y: auto; background: var(--graphite); }
+  @media (max-aspect-ratio: 1/1) {
+    .main { flex-direction: column; }
+    .panel-left { flex: 0.55; border-right: none; border-bottom: 1px solid var(--ash); }
+    .panel-right { flex: 0.45; }
+  }
+
+  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); margin-bottom: 16px; }
+
+  .pass-card {
+    background: var(--obsidian); border: 1px solid var(--ash); padding: 18px;
+    display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+  }
+  .pass-card.amber { border-color: var(--amber); }
+  .pass-card.ember { border-color: var(--ember); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .pass-card .info { flex: 1; }
+  .pass-card .name { font-size: 18px; font-weight: 500; color: var(--chalk); }
+  .pass-card .meta { display: flex; gap: 8px; margin-top: 4px; align-items: center; }
+  .pass-card .reason-badge { font-size: 9px; font-weight: 600; letter-spacing: 1.5px; padding: 3px 8px; background: var(--ash); color: var(--bone); }
+  .pass-card .destination { font-size: 12px; color: var(--smoke); }
+  .pass-card .elapsed { font-family: ui-monospace, monospace; font-size: 28px; font-weight: 500; }
+  .pass-card.amber .elapsed { color: var(--amber); }
+  .pass-card.ember .elapsed { color: var(--ember); }
+  .pass-card .elapsed.normal { color: var(--chalk); }
+  .return-btn { background: var(--bone); color: var(--nero); border: none; cursor: pointer; padding: 12px 20px; font-size: 10px; font-weight: 600; letter-spacing: 2px; font-family: inherit; }
+
+  .empty-state { text-align: center; padding: 80px 20px; color: var(--iron); }
+  .empty-state .h1 { font-size: 28px; font-weight: 300; }
+
+  .field-label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); margin-bottom: 8px; display: block; }
+  .field-input {
+    width: 100%; background: var(--obsidian); color: var(--chalk);
+    border: 1px solid var(--iron); padding: 14px 16px;
+    font-size: 16px; font-family: inherit;
+  }
+  .field-input:focus { outline: none; border-color: var(--bone); }
+
+  .reason-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .reason-btn {
+    height: 44px; background: var(--obsidian); color: var(--smoke);
+    border: 1px solid var(--iron); cursor: pointer; font-family: inherit;
+    font-size: 10px; font-weight: 600; letter-spacing: 1.5px;
+  }
+  .reason-btn.selected { background: var(--bone); color: var(--nero); border-color: var(--bone); }
+
+  .submit-btn { width: 100%; height: 56px; background: var(--bone); color: var(--nero); border: none; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 3px; margin-top: auto; }
+  .submit-btn:disabled { background: var(--ash); color: var(--smoke); cursor: default; }
+
+  .selected-student { background: var(--obsidian); border: 1px solid var(--bone); padding: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .selected-student .clear-x { width: 28px; height: 28px; background: var(--ash); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  .search-results { background: var(--graphite); max-height: 260px; overflow-y: auto; margin-top: 4px; border: 1px solid var(--iron); }
+  .search-result { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .search-result:hover { background: var(--ash); }
+  .search-result + .search-result { border-top: 1px solid var(--ash); }
+
+  .login-shell { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+  .login-card { width: 480px; max-width: 100%; }
+
+  .err { color: var(--ember); font-size: 12px; margin-top: 8px; }
+  .laptop-hint { position: fixed; bottom: 12px; right: 12px; font-size: 11px; color: #444; }
+</style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <div class="laptop-hint">OnePass EDU · Hall Pass Station web preview</div>
+
+<script>
+const API = "https://api.onepassedu.me/api";
+const KEY_TOKEN = "onepass.tablet.token";
+const KEY_NAME = "onepass.tablet.name";
+const KEY_ROOM = "onepass.tablet.classroom";
+
+const state = {
+  token: localStorage.getItem(KEY_TOKEN),
+  staffName: localStorage.getItem(KEY_NAME),
+  classroom: localStorage.getItem(KEY_ROOM) || '',
+  isConnected: true,
+  clock: '',
+
+  email: '',
+  password: '',
+  loginErr: null,
+  loginLoading: false,
+
+  passes: [],
+
+  searchQuery: '',
+  searchResults: [],
+  selectedStudent: null,
+  selectedReason: null,
+  destination: '',
+  isIssuing: false,
+  issueErr: null,
+};
+
+async function api(method, path, body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success) throw new Error(json.error || `HTTP ${res.status}`);
+  return json.data;
+}
+
+function el(t, a = {}, c = []) {
+  const e = document.createElement(t);
+  for (const k in a) {
+    if (k === 'className') e.className = a[k];
+    else if (k === 'style') e.style.cssText = a[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), a[k]);
+    else e.setAttribute(k, a[k]);
+  }
+  for (const x of c) {
+    if (x == null || x === false) continue;
+    if (typeof x === 'string') e.appendChild(document.createTextNode(x));
+    else e.appendChild(x);
+  }
+  return e;
+}
+
+// Clock
+function tickClock() {
+  const now = new Date();
+  let h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  state.clock = `${h}:${m}:${s} ${ampm}`;
+  if (clockEl) clockEl.textContent = state.clock;
+}
+let clockEl;
+setInterval(tickClock, 1000);
+tickClock();
+
+// Render
+function render() {
+  const root = document.getElementById('app');
+  root.innerHTML = '';
+  if (!state.token) root.appendChild(loginView());
+  else root.appendChild(stationView());
+  clockEl = document.querySelector('.clock');
+  if (clockEl) clockEl.textContent = state.clock;
+}
+
+function loginView() {
+  return el('div', { className: 'login-shell' }, [
+    el('div', { className: 'login-card' }, [
+      el('div', { style: 'text-align: center; margin-bottom: 32px;' }, [
+        el('div', { style: 'display: inline-flex; align-items: baseline; gap: 8px;' }, [
+          el('div', { style: 'font-size: 48px; font-weight: 200; letter-spacing: 8px;' }, ['ONEPASS']),
+          el('div', { style: 'font-size: 18px; font-weight: 700; font-family: ui-monospace, monospace; color: var(--edu); letter-spacing: 4px;' }, ['EDU']),
+        ]),
+        el('div', { style: 'margin-top: 8px; font-size: 11px; font-weight: 600; letter-spacing: 3px; color: var(--smoke);' }, ['HALL PASS STATION']),
+      ]),
+      el('label', { className: 'field-label' }, ['EMAIL']),
+      el('input', {
+        className: 'field-input', type: 'email',
+        value: state.email,
+        oninput: (e) => state.email = e.target.value,
+      }),
+      el('div', { style: 'height: 16px;' }, []),
+      el('label', { className: 'field-label' }, ['PASSWORD']),
+      el('input', {
+        className: 'field-input', type: 'password',
+        oninput: (e) => state.password = e.target.value,
+      }),
+      el('div', { style: 'height: 24px;' }, []),
+      el('button', {
+        className: 'submit-btn',
+        style: 'margin-top: 0;',
+        disabled: state.loginLoading,
+        onClick: doLogin,
+      }, [state.loginLoading ? 'AUTHENTICATING…' : 'SIGN IN']),
+      state.loginErr ? el('div', { className: 'err', style: 'margin-top: 16px; text-align: center;' }, [state.loginErr]) : null,
+    ].filter(Boolean)),
+  ]);
+}
+
+async function doLogin() {
+  if (!state.email || !state.password) {
+    state.loginErr = 'Email and password required';
+    render();
+    return;
+  }
+  state.loginLoading = true; state.loginErr = null; render();
+  try {
+    const data = await api('POST', '/auth/staff/login', { email: state.email.toLowerCase(), password: state.password });
+    state.token = data.token;
+    state.staffName = data.user.firstName;
+    localStorage.setItem(KEY_TOKEN, state.token);
+    localStorage.setItem(KEY_NAME, state.staffName);
+    startPolling();
+  } catch (e) { state.loginErr = e.message; }
+  state.loginLoading = false; render();
+}
+
+function stationView() {
+  return el('div', { className: 'app', style: 'height: 100vh;' }, [
+    el('div', { className: 'header' }, [
+      el('div', { className: 'title' }, ['HALL PASS STATION']),
+      state.classroom ? el('div', { className: 'badge' }, [state.classroom.toUpperCase()]) : null,
+      el('div', { style: 'flex: 1;' }, []),
+      el('div', { className: 'conn-dot' + (state.isConnected ? '' : ' off') }, []),
+      el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke);' },
+        [state.isConnected ? 'CONNECTED' : 'OFFLINE']),
+      el('div', { className: 'clock' }, [state.clock]),
+      el('input', {
+        type: 'text', placeholder: 'Classroom',
+        style: 'width: 130px; background: var(--graphite); border: 1px solid var(--iron); color: var(--chalk); padding: 6px 10px; font-size: 12px; margin-left: 12px;',
+        value: state.classroom,
+        onchange: (e) => { state.classroom = e.target.value; localStorage.setItem(KEY_ROOM, state.classroom); render(); },
+      }),
+      el('button', { className: 'signout-btn', onClick: signOut }, ['SIGN OUT']),
+    ].filter(Boolean)),
+    el('div', { className: 'main' }, [
+      activePassesPanel(),
+      issuePanel(),
+    ]),
+  ]);
+}
+
+function activePassesPanel() {
+  return el('div', { className: 'panel-left' }, [
+    el('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;' }, [
+      el('div', { className: 'section-label', style: 'margin-bottom: 0;' }, ['ACTIVE PASSES']),
+      state.passes.length ? el('div', { className: 'badge' }, [String(state.passes.length)]) : null,
+    ].filter(Boolean)),
+    state.passes.length === 0
+      ? el('div', { className: 'empty-state' }, [
+          el('div', { className: 'h1' }, ['ALL STUDENTS']),
+          el('div', { className: 'h1' }, ['IN CLASS']),
+        ])
+      : el('div', {}, state.passes.map((p) => passCard(p))),
+  ]);
+}
+
+function passCard(pass) {
+  const elapsed = pass.elapsedMinutes ?? 0;
+  let bandClass = '';
+  if (elapsed >= 10) bandClass = ' ember';
+  else if (elapsed >= 5) bandClass = ' amber';
+  const elapsedClass = elapsed >= 10 ? '' : (elapsed >= 5 ? '' : ' normal');
+  const fmt = elapsed < 60 ? `${elapsed}m` : `${Math.floor(elapsed/60)}h ${elapsed%60}m`;
+
+  return el('div', { className: 'pass-card' + bandClass }, [
+    el('div', { className: 'info' }, [
+      el('div', { className: 'name' }, [(pass.student?.firstName || '?') + ' ' + (pass.student?.lastName || '')]),
+      el('div', { className: 'meta' }, [
+        el('div', { className: 'reason-badge' }, [pass.reason || 'OTHER']),
+        pass.destination ? el('div', { className: 'destination' }, [pass.destination.toUpperCase()]) : null,
+      ].filter(Boolean)),
+    ]),
+    el('div', { className: 'elapsed' + elapsedClass }, [fmt]),
+    el('button', { className: 'return-btn', onClick: () => returnPass(pass.id) }, ['RETURN']),
+  ]);
+}
+
+function issuePanel() {
+  return el('div', { className: 'panel-right', style: 'display: flex; flex-direction: column;' }, [
+    el('div', { className: 'section-label' }, ['ISSUE NEW PASS']),
+    state.selectedStudent ? selectedStudentBlock() : studentSearchBlock(),
+    el('div', { style: 'height: 16px;' }, []),
+    el('label', { className: 'field-label' }, ['REASON']),
+    el('div', { className: 'reason-row' }, ['BATHROOM','NURSE','LIBRARY','OFFICE','OTHER'].map((r) =>
+      el('button', {
+        className: 'reason-btn' + (state.selectedReason === r ? ' selected' : ''),
+        onClick: () => { state.selectedReason = r; render(); },
+      }, [r]),
+    )),
+    el('div', { style: 'height: 16px;' }, []),
+    el('label', { className: 'field-label' }, ['DESTINATION (OPTIONAL)']),
+    el('input', {
+      className: 'field-input',
+      type: 'text',
+      value: state.destination,
+      oninput: (e) => state.destination = e.target.value,
+    }),
+    state.issueErr ? el('div', { className: 'err' }, [state.issueErr]) : null,
+    el('button', {
+      className: 'submit-btn',
+      disabled: !state.selectedStudent || !state.selectedReason || state.isIssuing,
+      onClick: issuePass,
+    }, [state.isIssuing ? 'ISSUING…' : 'ISSUE PASS']),
+  ].filter(Boolean));
+}
+
+function studentSearchBlock() {
+  return el('div', {}, [
+    el('label', { className: 'field-label' }, ['STUDENT']),
+    el('input', {
+      className: 'field-input',
+      type: 'text',
+      placeholder: 'Search by name…',
+      value: state.searchQuery,
+      oninput: async (e) => {
+        state.searchQuery = e.target.value;
+        await searchStudents();
+        render();
+      },
+    }),
+    state.searchResults.length > 0 ? el('div', { className: 'search-results' }, state.searchResults.map((s) =>
+      el('div', { className: 'search-result', onClick: () => { state.selectedStudent = s; state.searchQuery = ''; state.searchResults = []; render(); } }, [
+        el('div', {}, [`${s.firstName} ${s.lastName}`]),
+        el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke);' }, [
+          `GR ${s.grade === 0 ? 'K' : s.grade}` + (s.classroom ? ' · ' + s.classroom : ''),
+        ]),
+      ]),
+    )) : null,
+  ].filter(Boolean));
+}
+
+function selectedStudentBlock() {
+  const s = state.selectedStudent;
+  return el('div', { className: 'selected-student' }, [
+    el('div', {}, [
+      el('div', { style: 'font-size: 14px; font-weight: 500;' }, [(s.firstName + ' ' + s.lastName).toUpperCase()]),
+      el('div', { style: 'font-size: 10px; font-weight: 600; letter-spacing: 1.5px; color: var(--smoke); margin-top: 4px;' }, [
+        `GRADE ${s.grade === 0 ? 'K' : s.grade}` + (s.classroom ? ' • ' + s.classroom : ''),
+      ]),
+    ]),
+    el('div', { className: 'clear-x', onClick: () => { state.selectedStudent = null; render(); } }, ['✕']),
+  ]);
+}
+
+let searchTimer = null;
+async function searchStudents() {
+  if (searchTimer) clearTimeout(searchTimer);
+  if (state.searchQuery.length < 2) { state.searchResults = []; return; }
+  await new Promise((r) => searchTimer = setTimeout(r, 250));
+  try {
+    const items = await api('GET', `/students?search=${encodeURIComponent(state.searchQuery)}&limit=10`);
+    state.searchResults = items;
+  } catch (e) { /* ignore */ }
+}
+
+async function issuePass() {
+  state.isIssuing = true; state.issueErr = null; render();
+  try {
+    await api('POST', '/hallpass', {
+      studentId: state.selectedStudent.id,
+      reason: state.selectedReason,
+      destination: state.destination.trim() || null,
+    });
+    state.selectedStudent = null;
+    state.selectedReason = null;
+    state.destination = '';
+    state.searchQuery = '';
+    state.searchResults = [];
+    await fetchPasses();
+  } catch (e) { state.issueErr = e.message; }
+  state.isIssuing = false; render();
+}
+
+async function returnPass(id) {
+  try {
+    await api('POST', `/hallpass/${id}/return`);
+    await fetchPasses();
+    render();
+  } catch (e) { state.issueErr = e.message; render(); }
+}
+
+async function fetchPasses() {
+  try {
+    state.passes = await api('GET', '/hallpass/active');
+    state.isConnected = true;
+  } catch (e) { state.isConnected = false; }
+}
+
+let pollTimer = null;
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  fetchPasses().then(render);
+  pollTimer = setInterval(async () => {
+    if (!state.token) return;
+    await fetchPasses();
+    render();
+  }, 8000);
+}
+
+function signOut() {
+  state.token = null;
+  state.staffName = null;
+  state.passes = [];
+  state.selectedStudent = null;
+  state.selectedReason = null;
+  state.destination = '';
+  state.searchQuery = '';
+  state.searchResults = [];
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  localStorage.removeItem(KEY_TOKEN);
+  localStorage.removeItem(KEY_NAME);
+  render();
+}
+
+// Bootstrap
+if (state.token) startPolling();
+render();
+</script>
+</body>
+</html>

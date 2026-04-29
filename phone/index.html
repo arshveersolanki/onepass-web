@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>OnePass EDU — Phone</title>
+<style>
+  :root {
+    --nero: #050505;
+    --obsidian: #0e0e0e;
+    --graphite: #171717;
+    --ash: #262626;
+    --iron: #595959;
+    --smoke: #9e9e9e;
+    --bone: #e0e0e0;
+    --chalk: #f7f7f7;
+    --amber: #fcc419;
+    --ember: #ed5141;
+    --moss: #5abf65;
+    --edu: #0f4d92;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #000; color: var(--chalk); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; background: radial-gradient(circle at 50% 30%, #1a1a1a 0%, #000 70%); }
+
+  /* Phone bezel */
+  .phone {
+    width: 393px;
+    height: 852px;
+    max-height: calc(100vh - 32px);
+    background: var(--nero);
+    border-radius: 56px;
+    box-shadow: 0 0 0 6px #1a1a1a, 0 0 0 10px #2a2a2a, 0 30px 80px rgba(0,0,0,0.8);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .notch {
+    position: absolute;
+    top: 8px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 32px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 10;
+  }
+  .status-bar {
+    padding: 18px 32px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: 600;
+    color: var(--chalk);
+  }
+  .status-bar .right { display: flex; gap: 8px; align-items: center; font-size: 12px; }
+  .screen { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 8px; }
+  .screen::-webkit-scrollbar { width: 0; }
+
+  /* Typography */
+  .micro { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); }
+  .caption { font-size: 12px; color: var(--smoke); }
+  .body { font-size: 14px; color: var(--chalk); }
+  .title { font-size: 17px; font-weight: 600; color: var(--chalk); }
+  .h1 { font-size: 24px; font-weight: 300; color: var(--chalk); letter-spacing: 1px; }
+  .display { font-size: 38px; font-weight: 200; color: var(--chalk); letter-spacing: 6px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* Components */
+  .stack { display: flex; flex-direction: column; }
+  .row { display: flex; }
+  .gap-sm { gap: 8px; }
+  .gap-md { gap: 14px; }
+  .gap-lg { gap: 20px; }
+  .center { align-items: center; justify-content: center; }
+  .px { padding-left: 24px; padding-right: 24px; }
+  .py { padding-top: 18px; padding-bottom: 18px; }
+
+  .btn {
+    display: flex; justify-content: center; align-items: center;
+    height: 52px;
+    width: 100%;
+    background: var(--bone); color: var(--nero);
+    border: none; cursor: pointer; font-family: inherit;
+    font-size: 12px; font-weight: 600; letter-spacing: 3px;
+    transition: opacity 0.12s;
+  }
+  .btn:active { opacity: 0.6; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn.secondary { background: transparent; color: var(--smoke); border: 1px solid var(--ash); }
+
+  .input {
+    background: var(--graphite); color: var(--chalk);
+    border: 1px solid var(--ash);
+    padding: 14px 16px;
+    font-family: inherit; font-size: 16px;
+    width: 100%;
+  }
+  .input:focus { outline: none; border-color: var(--bone); }
+  .label { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); margin-bottom: 6px; display: block; }
+
+  .card {
+    background: var(--obsidian);
+    border: 1px solid var(--ash);
+    padding: 18px;
+  }
+
+  .badge {
+    display: inline-block; font-size: 9px; font-weight: 600; letter-spacing: 1.5px;
+    padding: 3px 8px; background: var(--ash); color: var(--bone);
+  }
+  .badge.amber { background: var(--amber); color: var(--nero); }
+  .badge.moss { background: var(--moss); color: var(--nero); }
+  .badge.ember { background: var(--ember); color: var(--chalk); }
+  .badge.edu { background: var(--edu); color: var(--chalk); }
+
+  .demo-strip {
+    background: var(--graphite);
+    border: 1px solid var(--amber);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .demo-strip .demo-label { color: var(--amber); font-size: 9px; font-weight: 700; letter-spacing: 2px; }
+  .demo-strip .demo-value { font-family: ui-monospace, monospace; font-size: 22px; color: var(--chalk); }
+
+  .tab-bar {
+    display: flex; padding: 8px 0 18px; border-top: 1px solid var(--ash);
+    background: var(--nero);
+  }
+  .tab-bar .tab {
+    flex: 1; text-align: center; padding: 6px 0;
+    font-size: 9px; font-weight: 600; letter-spacing: 1.5px;
+    color: var(--iron); cursor: pointer;
+  }
+  .tab.active { color: var(--bone); }
+  .tab .tab-icon { font-size: 18px; margin-bottom: 4px; display: block; }
+
+  .small-link { font-size: 10px; font-weight: 600; letter-spacing: 2px; color: var(--smoke); cursor: pointer; }
+  .small-link:hover { color: var(--bone); }
+
+  .ko { color: var(--ember); }
+  .ok { color: var(--moss); }
+
+  hr { border: none; height: 1px; background: var(--ash); margin: 16px 0; }
+
+  /* Surface laptop hint */
+  .laptop-hint { position: fixed; bottom: 16px; right: 16px; font-size: 11px; color: #666; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <div id="clock">9:41</div>
+      <div class="right">
+        <span>●●●●</span><span>📶</span><span>🔋</span>
+      </div>
+    </div>
+    <div class="screen" id="screen"></div>
+  </div>
+  <div class="laptop-hint">OnePass EDU · Phone web preview</div>
+
+<script>
+const API = "https://api.onepassedu.me/api";
+const STORAGE_KEY = "onepass.token.web";
+const ROLE_KEY = "onepass.role.web";
+const NAME_KEY = "onepass.firstName.web";
+
+// State
+const state = {
+  token: localStorage.getItem(STORAGE_KEY),
+  role: localStorage.getItem(ROLE_KEY), // 'staff' | 'guardian'
+  firstName: localStorage.getItem(NAME_KEY),
+  view: 'role-select',
+  email: '',
+  password: '',
+  otpSent: false,
+  demoOtp: null,
+  loading: false,
+  error: null,
+  // Parent
+  family: null,
+  students: [],
+  queueEntry: null,
+  // Staff
+  queue: [],
+  stats: null,
+  staffTab: 'home',
+};
+
+// API
+async function api(method, path, body = null) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.success) {
+    throw new Error(json.error || `HTTP ${res.status}`);
+  }
+  return json.data;
+}
+
+// Clock
+setInterval(() => {
+  const now = new Date();
+  const h = now.getHours() % 12 || 12;
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+}, 30000);
+
+// Initial route
+function initialView() {
+  if (state.token && state.role === 'guardian') return 'parent-home';
+  if (state.token && state.role === 'staff') return 'staff-home';
+  return 'role-select';
+}
+state.view = initialView();
+
+function render() {
+  const s = document.getElementById('screen');
+  s.innerHTML = '';
+  if (state.view === 'role-select') s.appendChild(renderRoleSelect());
+  else if (state.view === 'parent-login') s.appendChild(renderParentLogin());
+  else if (state.view === 'staff-login') s.appendChild(renderStaffLogin());
+  else if (state.view === 'parent-home') s.appendChild(renderParentHome());
+  else if (state.view === 'staff-home') s.appendChild(renderStaffHome());
+}
+
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === 'className') e.className = attrs[k];
+    else if (k === 'style') e.style.cssText = attrs[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (const c of children) {
+    if (c == null || c === false) continue;
+    if (typeof c === 'string') e.appendChild(document.createTextNode(c));
+    else e.appendChild(c);
+  }
+  return e;
+}
+
+// ---------------- Role select (parent default with "Are you staff?")
+function renderRoleSelect() {
+  return el('div', { className: 'stack px', style: 'min-height: 100%; padding-top: 60px; padding-bottom: 40px;' }, [
+    el('div', { className: 'row', style: 'justify-content: flex-end; margin-bottom: 60px;' }, [
+      el('div', { className: 'small-link', onClick: () => { state.view = 'staff-login'; render(); } },
+        ['ARE YOU STAFF? →']),
+    ]),
+    el('div', { style: 'flex: 1;' }, []),
+    el('div', { className: 'stack center', style: 'gap: 8px;' }, [
+      el('div', { className: 'row center gap-sm', style: 'align-items: baseline;' }, [
+        el('div', { className: 'display' }, ['ONEPASS']),
+        el('div', { className: 'mono', style: 'font-size: 14px; color: var(--edu); font-weight: 700; letter-spacing: 4px;' }, ['EDU']),
+      ]),
+      el('div', { className: 'micro' }, ['PARENT ACCESS']),
+    ]),
+    el('div', { style: 'height: 50px;' }, []),
+    state.otpSent ? renderOtpStep() : renderEmailStep(),
+    el('div', { style: 'flex: 1;' }, []),
+    state.error ? el('div', { className: 'caption ko', style: 'text-align: center; padding: 8px;' }, [state.error]) : null,
+    el('div', { className: 'caption', style: 'text-align: center; opacity: 0.5; padding-bottom: 16px;' }, [
+      'Accounts are provisioned by the school.',
+    ]),
+  ].filter(Boolean));
+}
+
+function renderEmailStep() {
+  return el('div', { className: 'stack px', style: 'gap: 14px;' }, [
+    el('div', { className: 'label' }, ['EMAIL']),
+    el('input', {
+      className: 'input',
+      type: 'email',
+      placeholder: 'your@email.com',
+      value: state.email,
+      onInput: (e) => { state.email = e.target.value; },
+    }),
+    el('button', {
+      className: 'btn',
+      disabled: state.loading,
+      onClick: async () => {
+        if (!state.email) return;
+        state.loading = true; state.error = null; render();
+        try {
+          const data = await api('POST', '/auth/guardian/request-otp', { email: state.email });
+          state.demoOtp = data.otp || null;
+          state.otpSent = true;
+        } catch (e) { state.error = e.message; }
+        state.loading = false; render();
+      },
+    }, [state.loading ? 'SENDING…' : '✈ SEND CODE']),
+  ]);
+}
+
+function renderOtpStep() {
+  return el('div', { className: 'stack px', style: 'gap: 14px;' }, [
+    el('div', { className: 'caption' }, [`Code sent to ${state.email}`]),
+    state.demoOtp ? el('div', { className: 'demo-strip' }, [
+      el('div', { className: 'demo-label' }, ['DEMO']),
+      el('div', { className: 'demo-value mono' }, [state.demoOtp]),
+    ]) : null,
+    el('div', { className: 'label' }, ['VERIFICATION CODE']),
+    el('input', {
+      className: 'input mono',
+      type: 'text',
+      placeholder: '000000',
+      maxlength: 6,
+      onInput: (e) => { state.otpInput = e.target.value; },
+    }),
+    el('button', {
+      className: 'btn',
+      disabled: state.loading,
+      onClick: async () => {
+        const otp = state.otpInput || '';
+        state.loading = true; state.error = null; render();
+        try {
+          const data = await api('POST', '/auth/guardian/verify-otp', { email: state.email, otp });
+          state.token = data.token;
+          state.role = 'guardian';
+          state.firstName = data.user.firstName;
+          state.family = data.user.family;
+          state.students = data.user.family?.students || [];
+          localStorage.setItem(STORAGE_KEY, state.token);
+          localStorage.setItem(ROLE_KEY, state.role);
+          localStorage.setItem(NAME_KEY, state.firstName);
+          state.otpSent = false; state.demoOtp = null;
+          state.view = 'parent-home';
+        } catch (e) { state.error = e.message; }
+        state.loading = false; render();
+      },
+    }, [state.loading ? 'VERIFYING…' : 'VERIFY']),
+  ].filter(Boolean));
+}
+
+// ---------------- Staff login
+function renderStaffLogin() {
+  return el('div', { className: 'stack px', style: 'min-height: 100%; padding-top: 30px;' }, [
+    el('div', { className: 'small-link', onClick: () => { state.view = 'role-select'; render(); } }, ['← BACK']),
+    el('div', { style: 'height: 80px;' }, []),
+    el('div', { className: 'stack center', style: 'gap: 8px; margin-bottom: 50px;' }, [
+      el('div', { className: 'row center gap-sm', style: 'align-items: baseline;' }, [
+        el('div', { className: 'display' }, ['ONEPASS']),
+        el('div', { className: 'mono', style: 'font-size: 14px; color: var(--edu); font-weight: 700; letter-spacing: 4px;' }, ['EDU']),
+      ]),
+      el('div', { className: 'micro' }, ['STAFF ACCESS']),
+    ]),
+    el('div', { className: 'stack', style: 'gap: 14px;' }, [
+      el('div', { className: 'label' }, ['EMAIL']),
+      el('input', {
+        className: 'input', type: 'email', placeholder: 'name@school.org',
+        onInput: (e) => { state.email = e.target.value; },
+      }),
+      el('div', { className: 'label' }, ['PASSWORD']),
+      el('input', {
+        className: 'input', type: 'password', placeholder: '••••••••',
+        onInput: (e) => { state.password = e.target.value; },
+      }),
+      el('button', {
+        className: 'btn',
+        disabled: state.loading,
+        onClick: async () => {
+          state.loading = true; state.error = null; render();
+          try {
+            const data = await api('POST', '/auth/staff/login', { email: state.email, password: state.password });
+            state.token = data.token;
+            state.role = 'staff';
+            state.firstName = data.user.firstName;
+            localStorage.setItem(STORAGE_KEY, state.token);
+            localStorage.setItem(ROLE_KEY, state.role);
+            localStorage.setItem(NAME_KEY, state.firstName);
+            state.view = 'staff-home';
+          } catch (e) { state.error = e.message; }
+          state.loading = false; render();
+        },
+      }, [state.loading ? 'SIGNING IN…' : 'SIGN IN']),
+      state.error ? el('div', { className: 'caption ko', style: 'text-align: center;' }, [state.error]) : null,
+    ].filter(Boolean)),
+  ]);
+}
+
+// ---------------- Parent home
+function renderParentHome() {
+  fetchParentData();
+  const h = (new Date()).getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+
+  const tabs = el('div', { className: 'tab-bar' }, [
+    tabEl('home', '⌂', 'HOME', state.parentTab === 'home'),
+    tabEl('roster', '☰', 'STUDENTS', state.parentTab === 'roster'),
+    tabEl('vehicles', '🚗', 'VEHICLES', state.parentTab === 'vehicles'),
+    tabEl('profile', '◉', 'PROFILE', state.parentTab === 'profile'),
+  ]);
+
+  return el('div', { className: 'stack', style: 'flex: 1; height: 100%;' }, [
+    el('div', { className: 'screen', style: 'flex: 1; padding: 0 24px 16px;' }, [
+      el('div', { className: 'caption', style: 'opacity: 0.7; padding-top: 16px;' }, [`${greet}${state.firstName ? ', ' + state.firstName : ''}`]),
+      el('div', { className: 'h1', style: 'font-size: 32px; font-weight: 700; margin-bottom: 24px;' }, ['HOME']),
+      ...renderParentHomeBody(),
+    ]),
+    tabs,
+  ]);
+}
+
+function tabEl(key, icon, label, active) {
+  return el('div', { className: 'tab' + (active ? ' active' : ''), onClick: () => { state.parentTab = key; render(); } }, [
+    el('span', { className: 'tab-icon' }, [icon]),
+    el('span', {}, [label]),
+  ]);
+}
+
+function renderParentHomeBody() {
+  if (!state.parentTab) state.parentTab = 'home';
+  if (state.parentTab === 'home') return renderParentHomeTab();
+  if (state.parentTab === 'roster') return renderParentRoster();
+  if (state.parentTab === 'vehicles') return renderParentVehicles();
+  if (state.parentTab === 'profile') return renderParentProfile();
+  return [];
+}
+
+function renderParentHomeTab() {
+  const out = [];
+  out.push(el('div', { className: 'micro', style: 'margin-bottom: 12px;' }, ['TODAY · DISMISSAL']));
+  if (!state.queueEntry) {
+    out.push(el('div', { className: 'card', style: 'text-align: center; padding: 30px 18px;' }, [
+      el('div', { className: 'micro' }, ['NOT IN QUEUE']),
+      el('div', { className: 'caption', style: 'margin-top: 6px;' }, ['Drive up and the camera will scan your plate.']),
+    ]));
+  } else {
+    out.push(el('div', { className: 'card' }, [
+      el('div', { className: 'micro', style: 'margin-bottom: 6px;' }, [state.queueEntry.status.replace('_', ' ')]),
+      el('div', { className: 'h1' }, [`#${state.queueEntry.queuePosition}`]),
+      el('div', { className: 'caption', style: 'margin-top: 8px;' }, ['Your family is in the dismissal queue.']),
+    ]));
+  }
+  out.push(el('hr'));
+  out.push(el('div', { className: 'micro', style: 'margin-bottom: 12px;' }, ['STUDENTS']));
+  for (const s of state.students) {
+    out.push(el('div', { className: 'card', style: 'margin-bottom: 10px;' }, [
+      el('div', { className: 'title' }, [`${s.firstName} ${s.lastName}`]),
+      el('div', { className: 'caption', style: 'margin-top: 4px;' }, [`Grade ${s.grade === 0 ? 'K' : s.grade}` + (s.classroom ? ` · ${s.classroom}` : '')]),
+    ]));
+  }
+  if (!state.students.length) out.push(el('div', { className: 'caption' }, ['No students linked.']));
+  return out;
+}
+
+function renderParentRoster() {
+  return [
+    el('div', { className: 'micro', style: 'margin-bottom: 12px;' }, ['ENROLLED STUDENTS']),
+    ...state.students.map((s) => el('div', { className: 'card', style: 'margin-bottom: 10px;' }, [
+      el('div', { className: 'title' }, [`${s.firstName} ${s.lastName}`]),
+      el('div', { className: 'caption', style: 'margin-top: 4px;' }, [
+        `Grade ${s.grade === 0 ? 'K' : s.grade}`,
+        s.classroom ? ` · ${s.classroom}` : '',
+        s.division ? ` · ${s.division}` : '',
+      ].join('')]),
+    ])),
+  ];
+}
+
+function renderParentVehicles() {
+  return [
+    el('div', { className: 'micro', style: 'margin-bottom: 12px;' }, ['REGISTERED VEHICLES']),
+    ...((state.family?.carpoolTags || []).map((t) => el('div', { className: 'card', style: 'margin-bottom: 10px;' }, [
+      el('div', { className: 'row', style: 'justify-content: space-between; align-items: center;' }, [
+        el('div', {}, [
+          el('div', { className: 'mono title' }, [(t.state ? t.state + ' ' : '') + t.plateNumber]),
+          el('div', { className: 'caption', style: 'margin-top: 4px;' }, [
+            [t.color, t.make, t.model].filter(Boolean).join(' ') || t.vehicleDescription || '—',
+          ]),
+        ]),
+        t.isTemporary ? el('span', { className: 'badge amber' }, ['TEMP']) : null,
+      ].filter(Boolean)),
+    ]))),
+    !state.family?.carpoolTags?.length ? el('div', { className: 'caption' }, ['No vehicles registered.']) : null,
+  ].filter(Boolean);
+}
+
+function renderParentProfile() {
+  return [
+    el('div', { className: 'micro', style: 'margin-bottom: 12px;' }, ['PROFILE']),
+    el('div', { className: 'card' }, [
+      el('div', { className: 'caption' }, ['NAME']),
+      el('div', { className: 'title' }, [state.firstName || '—']),
+    ]),
+    el('div', { style: 'height: 12px;' }, []),
+    el('button', { className: 'btn secondary', onClick: () => signOut() }, ['SIGN OUT']),
+  ];
+}
+
+let parentDataLoaded = false;
+async function fetchParentData() {
+  if (parentDataLoaded) return;
+  parentDataLoaded = true;
+  try {
+    const me = await api('GET', '/auth/me');
+    state.firstName = me.firstName;
+    state.family = me.family;
+    state.students = me.family?.students || [];
+    render();
+    // queue lookup
+    if (state.family) {
+      const events = await api('GET', '/dismissal/active');
+      for (const ev of events) {
+        const match = (ev.queueEntries || []).find((q) => q.familyId === state.family.id);
+        if (match) {
+          state.queueEntry = match;
+          render();
+          break;
+        }
+      }
+    }
+  } catch (e) { /* ignore */ }
+}
+
+// ---------------- Staff home
+function renderStaffHome() {
+  fetchStaffData();
+  const tabs = el('div', { className: 'tab-bar' }, [
+    tabStaff('home', '⌂', 'HOME'),
+    tabStaff('queue', '🚗', 'QUEUE'),
+    tabStaff('attend', '✓', 'ROLL'),
+    tabStaff('admin', 'ADM', 'ADMIN'),
+  ]);
+  let body;
+  if (state.staffTab === 'home') body = renderStaffStats();
+  else if (state.staffTab === 'queue') body = renderStaffQueue();
+  else if (state.staffTab === 'attend') body = renderStaffAttend();
+  else if (state.staffTab === 'admin') body = renderStaffAdmin();
+  return el('div', { className: 'stack', style: 'flex: 1; height: 100%;' }, [
+    el('div', { className: 'screen', style: 'flex: 1; padding: 0 24px 16px;' }, body),
+    tabs,
+  ]);
+}
+
+function tabStaff(key, icon, label) {
+  return el('div', {
+    className: 'tab' + (state.staffTab === key ? ' active' : ''),
+    onClick: () => { state.staffTab = key; render(); },
+  }, [el('span', { className: 'tab-icon' }, [icon]), el('span', {}, [label])]);
+}
+
+function renderStaffStats() {
+  const h = (new Date()).getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const s = state.stats || {};
+  return [
+    el('div', { className: 'caption', style: 'opacity: 0.7; padding-top: 16px;' }, [`${greet}${state.firstName ? ', ' + state.firstName : ''}`]),
+    el('div', { style: 'font-size: 28px; font-weight: 700; margin-bottom: 24px; letter-spacing: 1px;' }, ['DASHBOARD']),
+    statCell('IN QUEUE', s.queued ?? 0, 'var(--bone)'),
+    statCell('CALLED', s.called ?? 0, 'var(--amber)'),
+    statCell('DISMISSED', s.dismissed ?? 0, 'var(--moss)'),
+    statCell('NO SHOW', s.noShow ?? 0, 'var(--ember)'),
+    el('div', { style: 'height: 16px;' }, []),
+    el('div', { className: 'caption', style: 'text-align: center; opacity: 0.6;' }, [
+      '● LIVE — auto-refreshes every 5 sec',
+    ]),
+  ];
+}
+
+function statCell(label, value, color) {
+  return el('div', { className: 'card', style: 'margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;' }, [
+    el('div', { className: 'micro' }, [label]),
+    el('div', { className: 'mono', style: `font-size: 28px; color: ${color};` }, [String(value)]),
+  ]);
+}
+
+function renderStaffQueue() {
+  return [
+    el('div', { className: 'micro', style: 'margin: 16px 0 12px;' }, ['DISMISSAL QUEUE']),
+    state.queue.length === 0
+      ? el('div', { className: 'card', style: 'text-align: center; padding: 30px 18px;' }, [
+          el('div', { className: 'h1', style: 'opacity: 0.3;' }, ['ALL CLEAR']),
+          el('div', { className: 'caption', style: 'margin-top: 6px;' }, ['No families in queue.']),
+        ])
+      : el('div', {}, state.queue.map((q) => queueRow(q))),
+  ];
+}
+
+function queueRow(q) {
+  const colors = { QUEUED: 'var(--bone)', CALLED: 'var(--amber)', AT_PORCH: 'var(--edu)', DISMISSED: 'var(--moss)', NO_SHOW: 'var(--ember)' };
+  return el('div', { className: 'card', style: 'margin-bottom: 8px;' }, [
+    el('div', { className: 'row', style: 'justify-content: space-between; align-items: flex-start;' }, [
+      el('div', {}, [
+        el('div', { className: 'mono caption', style: 'opacity: 0.7;' }, [`#${q.queuePosition}`]),
+        el('div', { className: 'title' }, [(q.family?.familyName || 'Unknown').toUpperCase()]),
+        el('div', { className: 'caption', style: 'margin-top: 4px;' }, [
+          (q.family?.studentLinks || []).map((sl) => sl.student.firstName).join(', '),
+        ]),
+      ]),
+      el('div', { className: 'mono', style: `font-size: 9px; color: ${colors[q.status] || 'var(--smoke)'};` }, [q.status.replace('_', ' ')]),
+    ]),
+    el('div', { className: 'row gap-sm', style: 'margin-top: 10px;' }, [
+      q.status === 'QUEUED' ? actionBtn('CALL', 'var(--amber)', () => mutate(q.id, 'call')) : null,
+      (q.status === 'CALLED' || q.status === 'AT_PORCH') ? actionBtn('DISMISS', 'var(--moss)', () => mutate(q.id, 'dismiss')) : null,
+      (q.status !== 'DISMISSED' && q.status !== 'NO_SHOW') ? actionBtn('NO SHOW', 'var(--graphite)', () => mutate(q.id, 'noshow')) : null,
+    ].filter(Boolean)),
+  ]);
+}
+
+function actionBtn(label, bg, onClick) {
+  const fg = (bg === 'var(--moss)' || bg === 'var(--amber)') ? 'var(--nero)' : 'var(--chalk)';
+  return el('button', {
+    className: 'btn',
+    style: `background: ${bg}; color: ${fg}; height: 36px; font-size: 10px; flex: 1;`,
+    onClick,
+  }, [label]);
+}
+
+async function mutate(qid, action) {
+  try {
+    await api('POST', `/dismissal/${qid}/${action}`);
+    await fetchStaffQueue();
+    render();
+  } catch (e) { state.error = e.message; render(); }
+}
+
+function renderStaffAttend() {
+  return [
+    el('div', { className: 'micro', style: 'margin: 16px 0 12px;' }, ['ROLL CALL']),
+    el('div', { className: 'card' }, [
+      el('div', { className: 'caption' }, ['Attendance is captured automatically when a student\'s plate is scanned at AM dropoff. No manual roll call needed in the web preview.']),
+    ]),
+  ];
+}
+
+function renderStaffAdmin() {
+  return [
+    el('div', { className: 'micro', style: 'margin: 16px 0 12px;' }, ['ADMIN — DEMO CONTROLS']),
+    el('button', { className: 'btn', onClick: () => triggerSimScan() }, ['SIMULATE PLATE SCAN']),
+    el('div', { style: 'height: 12px;' }, []),
+    el('button', { className: 'btn secondary', onClick: () => signOut() }, ['SIGN OUT']),
+  ];
+}
+
+async function triggerSimScan() {
+  try {
+    await api('POST', '/demo/simulate-scan', {});
+    setTimeout(() => fetchStaffQueue().then(() => { state.staffTab = 'queue'; render(); }), 500);
+  } catch (e) { state.error = e.message; render(); }
+}
+
+let staffPolling = null;
+async function fetchStaffData() {
+  if (staffPolling) return;
+  staffPolling = setInterval(async () => {
+    if (state.role !== 'staff' || !state.token) { clearInterval(staffPolling); staffPolling = null; return; }
+    await fetchStaffQueue();
+    await fetchStaffStats();
+    render();
+  }, 5000);
+  await fetchStaffQueue();
+  await fetchStaffStats();
+  render();
+}
+
+async function fetchStaffQueue() {
+  try {
+    const events = await api('GET', '/dismissal/active');
+    state.queue = (events[0]?.queueEntries) || [];
+  } catch (e) {}
+}
+async function fetchStaffStats() {
+  try {
+    state.stats = await api('GET', '/dismissal/stats/today');
+  } catch (e) {}
+}
+
+function signOut() {
+  state.token = null;
+  state.role = null;
+  state.firstName = null;
+  state.family = null;
+  state.students = [];
+  state.queue = [];
+  state.stats = null;
+  state.queueEntry = null;
+  parentDataLoaded = false;
+  if (staffPolling) { clearInterval(staffPolling); staffPolling = null; }
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(ROLE_KEY);
+  localStorage.removeItem(NAME_KEY);
+  state.view = 'role-select';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
